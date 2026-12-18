@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plume · Publications</title>
+  <style>
+    :root {
+      --ink: #182e29;
+      --muted: #63706b;
+      --green: #14624f;
+      --mint: #e7f3ec;
+      --paper: #f7f7f2;
+      --line: #e0e5de;
+      --red: #aa3d32;
+      font: 16px/1.5 system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    * { box-sizing: border-box; }
+    body, h1, h2, p { margin: 0; }
+    [hidden] { display: none !important; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 15px;
+      background: white;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: #f1f5f0; }
+    button:disabled { opacity: .45; cursor: default; }
+    :focus-visible { outline: 3px solid #68a992; outline-offset: 2px; }
+    button.primary { background: var(--green); color: white; border-color: var(--green); }
+    button.primary:hover:not(:disabled) { background: #0c493a; }
+    svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .wrap { width: min(1120px, 92%); margin: auto; }
+    .row { display: flex; align-items: center; gap: 10px; }
+    .between { justify-content: space-between; }
+    header { background: #fff; border-bottom: 1px solid var(--line); }
+    header .wrap { min-height: 72px; }
+    .brand { font: bold 29px Georgia, serif; letter-spacing: -1px; }
+    .mark { background: var(--green); color: white; padding: 7px; width: 36px; height: 36px; border-radius: 12px 12px 12px 3px; }
+    #connection { color: var(--muted); font-size: 13px; }
+    #connection::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; background: #b8b8ad; }
+    #connection.online::before { background: #289465; }
+    #connection.offline::before { background: var(--red); }
+    .icon { padding: 8px; border-radius: 9px; }
+    .heading { margin: 36px 0 24px; }
+    h1 { font: 500 clamp(32px, 4vw, 46px)/1.15 Georgia, serif; letter-spacing: -1.6px; }
+    #total { background: #e3ebe2; color: var(--green); font-weight: 650; font-size: 14px; padding: 3px 11px; border-radius: 16px; }
+    #message { background: var(--mint); color: #134f3f; border-radius: 10px; padding: 10px 15px; margin-bottom: 18px; }
+    #message.error { color: #952f28; background: #fbe7e2; }
+    .layout { display: grid; grid-template-columns: 35% minmax(0, 1fr); gap: 22px; padding-bottom: 40px; }
+    .panel { background: white; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 5px 15px #152d2004; min-width: 0; }
+    aside { overflow: hidden; align-self: start; }
+    .search { padding: 11px 13px; background: var(--paper); border-radius: 10px; margin: 16px; color: var(--muted); }
+    .search input { width: 100%; border: none; background: none; font-size: 14px; outline: none; }
+    .search:focus-within { box-shadow: 0 0 0 2px #68a992; }
+    .entry { display: flex; width: 100%; text-align: left; border-radius: 0; gap: 13px; padding: 14px 18px; border: none; border-top: 1px solid var(--line); min-height: 77px; justify-content: flex-start; }
+    .entry[aria-current="true"] { background: var(--mint); box-shadow: inset 4px 0 var(--green); color: #115743; }
+    .entry small { font: 12px ui-monospace, monospace; color: var(--muted); min-width: 24px; }
+    .entry span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.48; }
+    .entry span::first-letter, #title::first-letter, #body::first-letter { text-transform: uppercase; }
+    #pagination { padding: 12px 16px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
+    #detail { padding: clamp(24px, 4vw, 48px); scroll-margin-top: 18px; }
+    article { display: flex; flex-direction: column; min-height: 100%; }
+    .label { color: var(--green); text-transform: uppercase; font-weight: 700; letter-spacing: .12em; font-size: 12px; }
+    .label::before { content: ""; display: inline-block; height: 2px; width: 26px; background: #cf8051; vertical-align: middle; margin-right: 9px; }
+    h2 { font: 500 clamp(28px, 3vw, 38px)/1.15 Georgia, serif; letter-spacing: -.75px; margin: 20px 0; overflow-wrap: anywhere; }
+    #author { color: var(--muted); font-size: 14px; }
+    #author svg { color: var(--green); background: var(--mint); border-radius: 50%; width: 32px; height: 32px; padding: 7px; }
+    #body { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; line-height: 1.8; color: #394941; padding: 26px 0 36px; }
+    .actions { padding-top: 20px; margin-top: auto; border-top: 1px solid var(--line); flex-wrap: wrap; }
+    #remove { color: var(--red); border-color: transparent; }
+    #remove:hover { background: #fff2ee; }
+    .empty { color: var(--muted); text-align: center; padding: 42px 15px; }
+    form label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 15px; }
+    form input, textarea { display: block; width: 100%; border: 1px solid #ccd5cd; border-radius: 9px; padding: 10px 12px; margin-top: 5px; font-size: 16px; font-weight: 400; }
+    textarea { resize: vertical; min-height: 135px; }
+    @media(max-width: 780px) {
+      .layout { grid-template-columns: 1fr; gap: 15px; }
+      header .wrap { min-height: 60px; }
+      .heading { margin: 24px 0 18px; }
+      .search { margin: 12px; }
+      .entry { min-height: 56px; padding: 12px 15px; }
+      .entry span { -webkit-line-clamp: 1; }
+      #list { max-height: 170px; overflow-y: auto; }
+      .heading { flex-wrap: wrap; }
+      #detail { padding: 23px; }
+      #body { font-size: 16px; }
+    }
+    @media(max-width: 440px) {
+      #new { width: 100%; }
+      #connection { font-size: 12px; }
+      .brand { font-size: 25px; }
+      .actions button { flex: 1; padding: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap row between">
+      <div class="brand row">
+        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 17 7M5 19l1-8 8-8a5 5 0 0 1 7 7l-4 4h-5l2 2-2 2-7 1Z"/></svg>
+        Plume
+      </div>
+      <div class="row">
+        <span id="connection" role="status">Connexion…</span>
+        <button class="icon" id="reload" aria-label="Actualiser les posts" title="Actualiser">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="heading row between">
+      <div class="row"><h1>Publications</h1><span id="total">…</span></div>
+      <button id="new" class="primary" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Nouveau post
+      </button>
+    </div>
+    <p id="message" role="status" hidden></p>
+    <div class="layout">
+      <aside class="panel" aria-label="Liste des posts">
+        <label class="search row">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+          <input id="search" type="search" placeholder="Rechercher un post…" aria-label="Rechercher un post">
+        </label>
+        <div id="list"></div>
+        <div id="pagination" class="row between">
+          <span id="range" aria-live="polite"></span>
+          <div class="row">
+            <button id="prev" class="icon" aria-label="Page précédente" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+            </button>
+            <button id="next" class="icon" aria-label="Page suivante" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <section id="detail" class="panel" aria-label="Détail du post">
+        <p id="empty" class="empty">Chargement des publications…</p>
+        <article id="reader" hidden>
+          <div class="label" id="number"></div>
+          <h2 id="title"></h2>
+          <div class="row" id="author">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>
+            <span id="user"></span>
+          </div>
+          <p id="body"></p>
+          <div class="actions row">
+            <button id="edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>Modifier</button>
+            <button id="remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>Supprimer</button>
+          </div>
+        </article>
+        <form id="editor" hidden>
+          <div class="label">Rédaction</div>
+          <h2 id="formTitle">Nouveau post</h2>
+          <label>Numéro d’utilisateur<input id="userId" type="number" required min="1" step="1"></label>
+          <label>Titre<input id="postTitle" required placeholder="Titre de la publication"></label>
+          <label>Contenu<textarea id="postBody" rows="5" required placeholder="Rédigez votre post…"></textarea></label>
+          <div class="actions row">
+            <button class="primary" type="submit" id="save">Enregistrer</button>
+            <button type="button" id="cancel">Annuler</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    const api = location.protocol === 'file:' ? 'http://localhost:3000/api/posts' : '/api/posts';
+    const pageSize = 5;
+    let posts = [];
+    let page = 0;
+    let current = null;
+    let editingId = null;
+    let selection = 0;
+
+    function notify(text, error = false) {
+      $('message').textContent = text;
+      $('message').className = error ? 'error' : '';
+      $('message').hidden = !text;
+    }
+
+    async function request(path = '', method = 'GET', data) {
+      const options = { method };
+      if (data) {
+        options.headers = { 'Content-Type': 'application/json' };
+        options.body = JSON.stringify(data);
+      }
+      let response;
+      try {
+        response = await fetch(api + path, options);
+      } catch (error) {
+        $('connection').textContent = 'Hors ligne';
+        $('connection').className = 'offline';
+        throw new Error('Serveur inaccessible. Lancez node server.js puis actualisez.');
+      }
+      $('connection').textContent = 'API en ligne';
+      $('connection').className = 'online';
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Erreur du serveur.');
+      return result;
+    }
+
+    function showError(error) {
+      notify(error.message, true);
+    }
+
+    function focusDetail() {
+      if (window.innerWidth <= 780) $('detail').scrollIntoView({ block: 'start' });
+    }
+
+    function read(post) {
+      current = post;
+      $('reader').hidden = !post;
+      $('empty').hidden = !!post;
+      if (!post) {
+        $('empty').textContent = posts.length ? 'Aucun post ne correspond à cette recherche.' :
+          'Créez votre première publication avec « Nouveau post ».';
+        return;
+      }
+      $('number').textContent = 'Post n° ' + post.id;
+      $('title').textContent = post.title;
+      $('user').textContent = 'Utilisateur ' + post.userId;
+      $('body').textContent = post.body;
+    }
+
+    function render(preferredId) {
+      selection++;
+      const term = $('search').value.trim().toLowerCase();
+      const matches = posts.filter(p => String(p.id) === term ||
+        (p.title + ' ' + p.body).toLowerCase().includes(term));
+      page = Math.max(0, Math.min(page, Math.ceil(matches.length / pageSize) - 1));
+      const start = page * pageSize;
+      const visible = matches.slice(start, start + pageSize);
+      read(visible.find(p => p.id === preferredId) || visible[0] || null);
+      $('total').textContent = posts.length;
+      $('range').textContent = matches.length ?
+        (start + 1) + ' – ' + (start + visible.length) + ' sur ' + matches.length : '0 résultat';
+      $('prev').disabled = page === 0;
+      $('next').disabled = start + pageSize >= matches.length;
+      $('list').replaceChildren();
+
+      for (const post of visible) {
+        const button = document.createElement('button');
+        button.className = 'entry';
+        button.setAttribute('aria-current', String(post.id === current.id));
+        const number = document.createElement('small');
+        number.textContent = String(post.id).padStart(2, '0');
+        const title = document.createElement('span');
+        title.textContent = post.title;
+        button.append(number, title);
+        button.onclick = async () => {
+          const version = ++selection;
+          try {
+            const detail = await request('/' + post.id);
+            if (version !== selection) return;
+            notify('');
+            read(detail);
+            for (const el of $('list').children) el.setAttribute('aria-current', String(el === button));
+            focusDetail();
+          } catch (err) { showError(err); }
+        };
+        $('list').append(button);
+      }
+    }
+
+    async function load() {
+      $('reload').disabled = true;
+      try {
+        posts = await request();
+        $('new').disabled = false;
+        notify('');
+        render(current && current.id);
+      } catch (err) {
+        if (!current) $('empty').textContent = 'En attente de connexion au serveur.';
+        showError(err);
+      } finally { $('reload').disabled = false; }
+    }
+
+    function edit(post) {
+      selection++;
+      editingId = post ? post.id : null;
+      $('formTitle').textContent = post ? 'Modifier le post' : 'Nouveau post';
+      $('userId').value = post ? post.userId : 1;
+      $('postTitle').value = post ? post.title : '';
+      $('postBody').value = post ? post.body : '';
+      $('empty').hidden = $('reader').hidden = true;
+      $('editor').hidden = false;
+      document.querySelector('aside').inert = true;
+      $('new').disabled = $('reload').disabled = true;
+      notify('');
+      focusDetail();
+      $('postTitle').focus();
+    }
+
+    function closeEditor() {
+      document.querySelector('aside').inert = false;
+      $('editor').hidden = true;
+      $('new').disabled = $('reload').disabled = false;
+      notify('');
+      read(current);
+    }
+
+    $('editor').onsubmit = async event => {
+      event.preventDefault();
+      const data = {
+        userId: Number($('userId').value),
+        title: $('postTitle').value.trim(),
+        body: $('postBody').value.trim()
+      };
+      if (!data.title || !data.body) return showError(new Error('Complétez le titre et le contenu.'));
+      $('save').disabled = $('cancel').disabled = true;
+      try {
+        const saved = editingId ? await request('/' + editingId, 'PUT', data) :
+          await request('', 'POST', data);
+        if (editingId) posts = posts.map(p => p.id === saved.id ? saved : p);
+        else posts.push(saved);
+        $('search').value = '';
+        page = Math.floor(posts.findIndex(p => p.id === saved.id) / pageSize);
+        closeEditor();
+        render(saved.id);
+        notify(editingId ? 'Post modifié.' : 'Post créé.');
+        focusDetail();
+      } catch (err) { showError(err); }
+      finally { $('save').disabled = $('cancel').disabled = false; }
+    };
+
+    $('remove').onclick = async () => {
+      const id = current.id;
+      if (!confirm('Supprimer définitivement le post n° ' + id + ' ?')) return;
+      $('remove').disabled = true;
+      try {
+        await request('/' + id, 'DELETE');
+        posts = posts.filter(p => p.id !== id);
+        render();
+        notify('Post supprimé.');
+      } catch (err) { showError(err); }
+      finally { $('remove').disabled = false; }
+    };
+
+    $('new').onclick = () => edit(null);
+    $('edit').onclick = () => edit(current);
+    $('cancel').onclick = closeEditor;
+    $('reload').onclick = load;
+    $('search').oninput = () => { page = 0; render(); };
+    $('next').onclick = () => { page++; render(); $('list').scrollTop = 0; };
+    $('prev').onclick = () => { page--; render(); $('list').scrollTop = 0; };
+    load();
+  </script>
+</body>
+</html>
