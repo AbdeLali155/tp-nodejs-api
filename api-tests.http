@@ -1,0 +1,40 @@
+@base = http://localhost:3000/api/posts
+
+### 1. Lister tous les posts
+GET {{base}}
+
+### 2. Lire le premier post
+GET {{base}}/1
+
+### 3. Créer un post et mémoriser son identifiant
+# @name creation
+POST {{base}}
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "title": "Une journée à Casablanca",
+  "body": "Première publication envoyée depuis REST Client."
+}
+
+### 4. Modifier uniquement le post créé à l'étape 3
+PUT {{base}}/{{creation.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "title": "Balade à Casablanca",
+  "body": "Nous avons terminé la journée sur la corniche."
+}
+
+### 5. Supprimer ce post
+DELETE {{base}}/{{creation.response.body.$.id}}
+
+### 6. Vérifier la suppression, réponse attendue HTTP 404
+GET {{base}}/{{creation.response.body.$.id}}
+
+### 7. Vérifier la validation, réponse attendue HTTP 400
+POST {{base}}
+Content-Type: application/json
+
+{ "userId": 1, "title": "", "body": "Il manque le titre." }
