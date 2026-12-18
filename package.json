@@ -1,0 +1,13 @@
+{
+  "name": "tp-nodejs-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API REST de gestion de posts et client web en JavaScript",
+  "main": "server.js",
+  "scripts": {
+    "seed": "node seed.js",
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "engines": { "node": ">=14" }
+}
